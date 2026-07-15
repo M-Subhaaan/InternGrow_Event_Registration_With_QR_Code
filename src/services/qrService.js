@@ -1,6 +1,26 @@
-// Responsible for generating a QR code image from a unique token
-// Uses the "qrcode" npm package
+const QRCode = require("qrcode");
+const path = require("path");
+const fs = require("fs");
+const catchAsync = require("../utils/catchAsync");
 
-// TODO: generateQRCode(data) -> returns a QR code image (e.g. as a data URL or buffer)
+exports.generateQRCode = catchAsync(async (registration) => {
+  const uploadPath = path.join(__dirname, "../uploads/qr");
 
-module.exports = {};
+  if (!fs.existsSync(uploadPath)) {
+    fs.mkdirSync(uploadPath, { recursive: true });
+  }
+  const ticketId = registration.ticketId;
+  const fileName = `${ticketId}.png`;
+
+  const filePath = path.join(uploadPath, fileName);
+
+  const qrData = JSON.stringify({
+    ticketId: registration.ticketId,
+    userId: registration.userId,
+    eventId: registration.eventId,
+  });
+
+  await QRCode.toFile(filePath, ticketId);
+
+  return `uploads/qr/${fileName}`;
+});

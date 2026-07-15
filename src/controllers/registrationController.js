@@ -1,5 +1,9 @@
 const Registration = require("../models/registrationModel");
 const Event = require("../models/eventModel");
+const User = require("../models/userModel");
+
+const qrService = require("../services/qrService");
+const emailService = require("../services/emailService");
 
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/appError");
@@ -43,11 +47,26 @@ exports.registerForEvent = catchAsync(async (req, res, next) => {
 
   await registration.save();
 
+  const qrPath = await qrService.generateQRCode(registration);
+
+  registration.qrCode = qrPath;
+
+  await registration.save();
+
   event.registeredCount += 1;
 
   await event.save();
 
-  res.status(201).json({
+  const user = await User.findByPk(userId);
+
+  await emailService.sendRegistrationEmail(
+    user.email,
+    event,
+    registration.ticketId,
+    qrPath,
+  );
+
+  await res.status(201).json({
     status: "success",
     data: {
       registration,

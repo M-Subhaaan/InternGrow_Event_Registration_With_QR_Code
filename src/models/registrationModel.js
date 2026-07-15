@@ -20,7 +20,7 @@ const Registration = sequelize.define(
     ticketId: {
       type: DataTypes.STRING,
       allowNull: true,
-      unique: true,
+      unique: "registrations_ticket_id_unique",
     },
 
     qrCode: {
