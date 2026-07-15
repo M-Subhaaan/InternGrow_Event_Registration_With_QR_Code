@@ -48,6 +48,7 @@ exports.registerForEvent = catchAsync(async (req, res, next) => {
   await registration.save();
 
   const qrPath = await qrService.generateQRCode(registration);
+  console.log(qrPath);
 
   registration.qrCode = qrPath;
 
@@ -63,7 +64,7 @@ exports.registerForEvent = catchAsync(async (req, res, next) => {
     user.email,
     event,
     registration.ticketId,
-    qrPath,
+    registration.qrCode,
   );
 
   await res.status(201).json({
