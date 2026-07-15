@@ -1,4 +1,5 @@
 const Event = require("../models/eventModel");
+const User = require("../models/userModel");
 const catchAsync = require("../utils/catchAsync");
 const AppError = require("../utils/appError");
 
@@ -26,6 +27,12 @@ exports.createEvent = catchAsync(async (req, res) => {
 
 exports.getAllEvents = catchAsync(async (req, res, next) => {
   const events = await Event.findAll({
+    include: [
+      {
+        model: User,
+        attributes: ["id", "name", "email"],
+      },
+    ],
     order: [["createdAt", "DESC"]],
   });
 
@@ -43,7 +50,14 @@ exports.getAllEvents = catchAsync(async (req, res, next) => {
 exports.getEventById = catchAsync(async (req, res, next) => {
   const id = req.params.id;
 
-  const event = await Event.findByPk(id);
+  const event = await Event.findByPk(id, {
+    include: [
+      {
+        model: User,
+        attributes: ["id", "name", "email"],
+      },
+    ],
+  });
 
   if (!event) {
     return next(AppError("Event not found with This ID", 404));

@@ -1,7 +1,56 @@
-// Handles registration logic:
-// creating a registration, generating the QR code, sending the confirmation email,
-// and verifying a QR code during check-in
+const Registration = require("../models/registrationModel");
+const Event = require("../models/eventModel");
 
-// TODO: registerForEvent, verifyCheckIn
+const catchAsync = require("../utils/catchAsync");
+const AppError = require("../utils/appError");
 
-module.exports = {};
+exports.registerForEvent = catchAsync(async (req, res, next) => {
+  const eventId = req.params.eventId;
+  const userId = req.user.id;
+
+  const event = await Event.findByPk(eventId);
+
+  if (!event) {
+    return next(AppError("Event not found with this ID", 404));
+  }
+
+  if (event.status === "cancelled") {
+    return next(AppError("This event has been cancelled", 400));
+  }
+
+  if (event.status === "completed") {
+    return next(AppError("This event has already been completed", 400));
+  }
+
+  if (event.registeredCount >= event.capacity) {
+    return next(AppError("Event capacity has been reached", 400));
+  }
+
+  const existingRegistration = await Registration.findOne({
+    where: { userId, eventId },
+  });
+
+  if (existingRegistration) {
+    return next(AppError("You have already registered for this event", 400));
+  }
+
+  const registration = await Registration.create({
+    userId,
+    eventId,
+  });
+
+  registration.ticketId = `EVT-${String(registration.id).padStart(6, "0")}`;
+
+  await registration.save();
+
+  event.registeredCount += 1;
+
+  await event.save();
+
+  res.status(201).json({
+    status: "success",
+    data: {
+      registration,
+    },
+  });
+});

@@ -1,8 +1,13 @@
-const express = require('express');
-const router = express.Router();
-// const registrationController = require('../controllers/registration.controller');
+const express = require("express");
+const { protect } = require("../middlewares/authMiddleware");
+const registrationController = require("../controllers/registrationController");
 
-// TODO: router.post('/', registrationController.registerForEvent);
-// TODO: router.post('/verify', registrationController.verifyCheckIn);
+const router = express.Router();
+
+router.post(
+  "/:eventId/register",
+  protect,
+  registrationController.registerForEvent,
+);
 
 module.exports = router;

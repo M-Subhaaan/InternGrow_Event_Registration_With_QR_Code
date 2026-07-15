@@ -44,6 +44,11 @@ const Event = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+
+    registeredCount: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
+    },
     status: {
       type: DataTypes.ENUM("upcoming", "completed", "cancelled"),
       defaultValue: "upcoming",

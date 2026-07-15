@@ -9,10 +9,17 @@ const Registration = sequelize.define(
       autoIncrement: true,
       primaryKey: true,
     },
-
+    userId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    eventId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
     ticketId: {
       type: DataTypes.STRING,
-      allowNull: false,
+      allowNull: true,
       unique: true,
     },
 
