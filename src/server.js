@@ -12,6 +12,7 @@ const PORT = process.env.PORT || 5000;
     console.log("✅ MySQL Connected");
 
     await sequelize.sync({ alter: true });
+    //await sequelize.sync({ force: true });
     console.log("✅ Tables Synced");
 
     app.listen(PORT, () => {

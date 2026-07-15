@@ -17,6 +17,9 @@ app.use(cookieParser());
 const authRouter = require("./routes/authRouter");
 app.use("/api/auth", authRouter);
 
+const eventRouter = require("./routes/eventRouter");
+app.use("/api/events", eventRouter);
+
 app.use((req, res, next) => {
   return next(
     AppError(`Unable to find ${req.originalUrl} on this Server`, 404),

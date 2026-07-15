@@ -6,7 +6,7 @@ const generateToken = require("../utils/generateToken");
 
 // Register
 exports.register = catchAsync(async (req, res, next) => {
-  const { name, email, password, role } = req.body;
+  const { name, email, password } = req.body;
 
   const existingUser = await User.findOne({
     where: { email },
@@ -22,17 +22,21 @@ exports.register = catchAsync(async (req, res, next) => {
     name,
     email,
     password: hashedPassword,
-    role: role || "user",
+    role: "user",
   });
 
+  const token = generateToken(user, res);
+
   res.status(201).json({
-    success: true,
-    message: "User registered successfully",
+    status: "success",
+    token,
     data: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
     },
   });
 });
@@ -58,14 +62,15 @@ exports.login = catchAsync(async (req, res, next) => {
   const token = generateToken(user, res);
 
   res.status(200).json({
-    success: true,
-    message: "Login successful",
+    status: "success",
     token,
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
+    data: {
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
     },
   });
 });

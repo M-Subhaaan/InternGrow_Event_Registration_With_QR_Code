@@ -1,11 +1,37 @@
-const express = require('express');
-const router = express.Router();
-// const eventController = require('../controllers/event.controller');
+const express = require("express");
+const eventController = require("../controllers/eventController");
+const { protect } = require("../middlewares/authMiddleware");
+const roleMiddleware = require("../middlewares/roleMiddleware");
 
-// TODO: router.get('/', eventController.getAllEvents);
-// TODO: router.post('/', eventController.createEvent);
-// TODO: router.get('/:id', eventController.getEventById);
-// TODO: router.put('/:id', eventController.updateEvent);
-// TODO: router.delete('/:id', eventController.deleteEvent);
+const { createEventValidation } = require("../validations/eventValidation");
+const validate = require("../middlewares/validateMiddleware");
+
+const router = express.Router();
+
+router.post(
+  "/",
+  protect,
+  roleMiddleware("admin"),
+  createEventValidation,
+  validate,
+  eventController.createEvent,
+);
+
+router.get("/", eventController.getAllEvents);
+router.get("/:id", eventController.getEventById);
+
+router.put(
+  "/:id",
+  protect,
+  roleMiddleware("admin"),
+  eventController.updateEvent,
+);
+
+router.delete(
+  "/:id",
+  protect,
+  roleMiddleware("admin"),
+  eventController.deleteEvent,
+);
 
 module.exports = router;

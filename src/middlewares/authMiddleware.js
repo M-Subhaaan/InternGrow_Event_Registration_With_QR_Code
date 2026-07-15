@@ -1,5 +1,7 @@
 const jwt = require("jsonwebtoken");
 const AppError = require("../utils/appError");
+const catchAsync = require("../utils/catchAsync");
+const User = require("../models/userModel");
 
 exports.protect = catchAsync(async (req, res, next) => {
   let token;
@@ -24,7 +26,7 @@ exports.protect = catchAsync(async (req, res, next) => {
     return next(AppError("Invalid Token", 401));
   }
 
-  const currentUser = await User.findById(decoded.id);
+  const currentUser = await User.findByPk(decoded.id);
   if (!currentUser) {
     return next(
       AppError("The User belonging to this token does no longer exist", 401),

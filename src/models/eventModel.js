@@ -25,7 +25,7 @@ const Event = sequelize.define(
       allowNull: false,
     },
 
-    eventDate: {
+    date: {
       type: DataTypes.DATEONLY,
       allowNull: false,
     },
@@ -44,7 +44,10 @@ const Event = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
-
+    status: {
+      type: DataTypes.ENUM("upcoming", "completed", "cancelled"),
+      defaultValue: "upcoming",
+    },
     image: {
       type: DataTypes.STRING,
       allowNull: true,
