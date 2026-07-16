@@ -12,7 +12,7 @@ exports.createEvent = catchAsync(async (req, res) => {
     startTime: req.body.startTime,
     endTime: req.body.endTime,
     capacity: req.body.capacity,
-    image: req.body.image,
+    image: req.file ? req.file.path : null,
 
     createdBy: req.user.id,
   });

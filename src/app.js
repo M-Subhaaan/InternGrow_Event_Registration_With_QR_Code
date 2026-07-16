@@ -14,6 +14,10 @@ app.use(cors());
 app.use(helmet());
 app.use(cookieParser());
 
+const eventService = require("./services/eventService");
+eventService.updateCompletedEvents();
+require("./jobs/eventStatusJob");
+
 const authRouter = require("./routes/authRouter");
 app.use("/api/auth", authRouter);
 
