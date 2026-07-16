@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const nodemailer = require("nodemailer");
 
 const transporter = nodemailer.createTransport({
@@ -10,6 +12,19 @@ const transporter = nodemailer.createTransport({
 });
 
 exports.sendRegistrationEmail = async (userEmail, event, ticketId, qrPath) => {
+  const emailTemplatePath = path.join(
+    __dirname,
+    "../templates/confirmationEmail.html",
+  );
+
+  let html = fs.readFileSync(emailTemplatePath, "utf-8");
+
+  html = html
+    .replace("${event.title}", event.title)
+    .replace("${event.venue}", event.venue)
+    .replace("${event.date}", event.date)
+    .replace("${ticketId}", ticketId);
+
   await transporter.sendMail({
     from: process.env.EMAIL_USER,
 
@@ -17,19 +32,7 @@ exports.sendRegistrationEmail = async (userEmail, event, ticketId, qrPath) => {
 
     subject: "Event Registration Confirmation",
 
-    html: `
-            <h2>Registration Successful</h2>
-
-            <p>Your registration is confirmed.</p>
-
-            <p><b>Event:</b> ${event.title}</p>
-
-            <p><b>Venue:</b> ${event.venue}</p>
-
-            <p><b>Date:</b> ${event.date}</p>
-
-            <p><b>Ticket:</b> ${ticketId}</p>
-        `,
+    html,
 
     attachments: [
       {

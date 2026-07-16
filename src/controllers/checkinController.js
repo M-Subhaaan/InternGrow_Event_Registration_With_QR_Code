@@ -1,5 +1,23 @@
-// Handles the logic behind schedule-related routes
+const checkinService = require("../services/checkinService");
+const catchAsync = require("../utils/catchAsync");
+const AppError = require("../utils/appError");
 
-// TODO: getScheduleForEvent, createScheduleItem, updateScheduleItem, deleteScheduleItem
+exports.checkIn = catchAsync(async (req, res, next) => {
+  const qrData = req.body;
 
-module.exports = {};
+  const registration = await checkinService.checkInAttendee(qrData, next);
+
+  if (!registration) {
+    return;
+  }
+
+  res.status(200).json({
+    status: "success",
+    data: {
+      ticketId: registration.ticketId,
+      userId: registration.userId,
+      eventId: registration.eventId,
+      checkedIn: registration.checkedIn,
+    },
+  });
+});

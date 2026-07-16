@@ -23,6 +23,9 @@ app.use("/api/events", eventRouter);
 const registrationRouter = require("./routes/registrationRouter");
 app.use("/api/events", registrationRouter);
 
+const checkInRouter = require("./routes/checkinRouter");
+app.use("/api/checkin", checkInRouter);
+
 app.use((req, res, next) => {
   return next(
     AppError(`Unable to find ${req.originalUrl} on this Server`, 404),

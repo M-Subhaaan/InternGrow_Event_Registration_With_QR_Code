@@ -1,8 +1,10 @@
-const express = require('express');
-const router = express.Router();
-// const scheduleController = require('../controllers/schedule.controller');
+const express = require("express");
+const checkinController = require("../controllers/checkinController");
+const { protect } = require("../middlewares/authMiddleware");
+const roleMiddleware = require("../middlewares/roleMiddleware");
 
-// TODO: router.get('/:eventId', scheduleController.getScheduleForEvent);
-// TODO: router.post('/', scheduleController.createScheduleItem);
+const router = express.Router();
+
+router.post("/", protect, roleMiddleware("admin"), checkinController.checkIn);
 
 module.exports = router;
