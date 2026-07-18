@@ -30,6 +30,30 @@ const User = sequelize.define(
       type: DataTypes.ENUM("admin", "user"),
       defaultValue: "user",
     },
+
+    changedPasswordAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+
+    resetPasswordToken: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    resetPasswordExpires: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+  },
+  {
+    hooks: {
+      beforeUpdate: (user) => {
+        if (user.changed("password")) {
+          user.set("changedPasswordAt", new Date());
+        }
+      },
+    },
   },
   {
     timestamps: true,
